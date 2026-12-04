@@ -101,9 +101,19 @@
     elBtnIndent.setAttribute('aria-pressed', String(state.prefs.indent));
     elBtnIndent.textContent = state.prefs.indent ? '开启' : '关闭';
 
+    const currentLabel = `${THEME_LABELS[state.prefs.theme] || '晨曦'}模式`;
+    const nextLabel = `${THEME_LABELS[state.prefs.theme === 'night' ? 'ivory' : 'night']}模式`;
+
     if (elHomeThemeText) {
-      const nextTheme = state.prefs.theme === 'night' ? 'ivory' : 'night';
-      elHomeThemeText.textContent = `${THEME_LABELS[nextTheme]}模式`;
+      elHomeThemeText.textContent = currentLabel;
+    }
+    if (elHomeThemeBtn) {
+      elHomeThemeBtn.setAttribute('aria-label', `当前：${currentLabel}，点击切换至${nextLabel}`);
+      elHomeThemeBtn.setAttribute('title', `点击切换至${nextLabel}`);
+    }
+    if (elBtnThemeToggle) {
+      elBtnThemeToggle.setAttribute('aria-label', `当前：${currentLabel}，点击切换至${nextLabel}`);
+      elBtnThemeToggle.setAttribute('title', `当前：${currentLabel}（点击切换至${nextLabel}）`);
     }
   }
 
@@ -419,20 +429,103 @@
   elDrawerBackdrop.addEventListener('click', closeDrawer);
   elBtnAppearance.addEventListener('click', togglePopover);
 
-  function toggleDayNight() {
-    state.prefs.theme = state.prefs.theme === 'night' ? 'ivory' : 'night';
-    applyPrefs();
-    savePrefs();
+  let fallbackTransitionTimer = null;
+
+  function setTheme(nextTheme, sourceEvent) {
+    if (!THEMES.includes(nextTheme) || nextTheme === state.prefs.theme) return;
+
+    const commitTheme = () => {
+      state.prefs.theme = nextTheme;
+      applyPrefs();
+      savePrefs();
+      if (elHomeThemeText) {
+        elHomeThemeText.classList.remove('is-switching');
+        void elHomeThemeText.offsetWidth;
+        elHomeThemeText.classList.add('is-switching');
+      }
+    };
+
+    const reduceMotion =
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (reduceMotion) {
+      commitTheme();
+      return;
+    }
+
+    // Determine smooth radial origin from clicked button center or pointer coordinates
+    let x = window.innerWidth - 40;
+    let y = 32;
+    if (sourceEvent) {
+      const target = sourceEvent.currentTarget;
+      if (target && typeof target.getBoundingClientRect === 'function') {
+        const rect = target.getBoundingClientRect();
+        x = rect.left + rect.width / 2;
+        y = rect.top + rect.height / 2;
+      } else if (typeof sourceEvent.clientX === 'number' && typeof sourceEvent.clientY === 'number') {
+        x = sourceEvent.clientX;
+        y = sourceEvent.clientY;
+      }
+    }
+
+    if (typeof document.startViewTransition === 'function') {
+      try {
+        const endRadius = Math.hypot(
+          Math.max(x, window.innerWidth - x),
+          Math.max(y, window.innerHeight - y)
+        );
+        document.documentElement.classList.add('vt-active');
+        const transition = document.startViewTransition(() => {
+          commitTheme();
+        });
+        transition.ready
+          .then(() => {
+            document.documentElement.animate(
+              {
+                clipPath: [
+                  `circle(0px at ${x}px ${y}px)`,
+                  `circle(${endRadius}px at ${x}px ${y}px)`,
+                ],
+              },
+              {
+                duration: 540,
+                easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                pseudoElement: '::view-transition-new(root)',
+              }
+            );
+          })
+          .catch(() => {});
+        transition.finished
+          .finally(() => {
+            document.documentElement.classList.remove('vt-active');
+          })
+          .catch(() => {});
+        return;
+      } catch (_) {
+        document.documentElement.classList.remove('vt-active');
+      }
+    }
+
+    // Fallback: smooth CSS crossfade
+    clearTimeout(fallbackTransitionTimer);
+    document.documentElement.classList.add('theme-transitioning');
+    commitTheme();
+    fallbackTransitionTimer = setTimeout(() => {
+      document.documentElement.classList.remove('theme-transitioning');
+    }, 460);
+  }
+
+  function toggleDayNight(e) {
+    const nextTheme = state.prefs.theme === 'night' ? 'ivory' : 'night';
+    setTheme(nextTheme, e);
   }
 
   elBtnThemeToggle.addEventListener('click', toggleDayNight);
   elHomeThemeBtn.addEventListener('click', toggleDayNight);
 
   document.querySelectorAll('[data-theme-choice]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.prefs.theme = btn.dataset.themeChoice;
-      applyPrefs();
-      savePrefs();
+    btn.addEventListener('click', (e) => {
+      setTheme(btn.dataset.themeChoice, e);
     });
   });
 

@@ -26,10 +26,17 @@
     <div class="topbar-inner">
       <div class="topbar-left">
         <a href="/" id="nav-home" class="brand-link" title="返回封面与目录">
-          <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-            <path d="M15.5 4.5a7.5 7.5 0 1 0 4 13.8 6.5 6.5 0 0 1-4-13.8z"/>
-            <path d="M18 6l.7 1.8L20.5 8.5l-1.8.7L18 11l-.7-1.8-1.8-.7 1.8-.7L18 6z"/>
-          </svg>
+          <span class="brand-icon celestial-stack" aria-hidden="true">
+            <svg class="emblem-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+              <circle cx="12" cy="12" r="3.8"/>
+              <path d="M12 3.5v2.4M12 18.1v2.4M3.5 12h2.4M18.1 12h2.4"/>
+              <path d="M6.4 6.4l1.6 1.6M16 16l1.6 1.6M17.6 6.4L16 8M8 16l-1.6 1.6"/>
+            </svg>
+            <svg class="emblem-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15.5 4.5a7.5 7.5 0 1 0 4 13.8 6.5 6.5 0 0 1-4-13.8z"/>
+              <path d="M18 6l.7 1.8L20.5 8.5l-1.8.7L18 11l-.7-1.8-1.8-.7 1.8-.7L18 6z"/>
+            </svg>
+          </span>
           <span class="brand-name">降临</span>
         </a>
         <span class="topbar-divider" aria-hidden="true">/</span>
@@ -45,14 +52,16 @@
         <button type="button" id="btn-appearance" class="icon-btn" aria-label="阅读设置" aria-expanded="false" title="排版与主题">
           <span class="aa-glyph">Aa</span>
         </button>
-        <button type="button" id="btn-theme-toggle" class="icon-btn" aria-label="切换日夜模式" title="日夜切换">
-          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-            <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4 7 7 0 0 0 20 14.5z"/>
-          </svg>
-          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-            <circle cx="12" cy="12" r="4"/>
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
-          </svg>
+        <button type="button" id="btn-theme-toggle" class="icon-btn theme-toggle-btn" aria-label="当前：晨曦模式，点击切换星夜模式" title="当前：晨曦模式（点击切换）">
+          <span class="theme-icon-stack" aria-hidden="true">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2.5v2M12 19.5v2M5.28 5.28l1.42 1.42M17.3 17.3l1.42 1.42M2.5 12h2M19.5 12h2M5.28 18.72l1.42-1.42M17.3 6.7l1.42-1.42"/>
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4 7 7 0 0 0 20 14.5z"/>
+            </svg>
+          </span>
         </button>
       </div>
     </div>
@@ -94,14 +103,28 @@
     <div class="home-ambient" aria-hidden="true"></div>
     <div class="home-shell">
       <div class="home-top-controls">
-        <button type="button" id="home-theme-btn" class="quiet-control" aria-label="切换主题">
-          <span id="home-theme-text">星夜模式</span>
+        <button type="button" id="home-theme-btn" class="quiet-control theme-pill-btn" aria-label="当前：晨曦模式，点击切换星夜模式" title="点击切换星夜模式">
+          <span class="theme-icon-stack theme-icon-sm" aria-hidden="true">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2.5v2M12 19.5v2M5.28 5.28l1.42 1.42M17.3 17.3l1.42 1.42M2.5 12h2M19.5 12h2M5.28 18.72l1.42-1.42M17.3 6.7l1.42-1.42"/>
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4 7 7 0 0 0 20 14.5z"/>
+            </svg>
+          </span>
+          <span id="home-theme-text" class="theme-pill-label">晨曦模式</span>
         </button>
       </div>
 
       <section class="hero" aria-labelledby="book-title">
-        <div class="hero-emblem" aria-hidden="true">
-          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.2">
+        <div class="hero-emblem celestial-stack" aria-hidden="true">
+          <svg class="emblem-sun" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round">
+            <circle cx="24" cy="24" r="7.5"/>
+            <path d="M24 8.5v4.5M24 35v4.5M8.5 24h4.5M35 24h4.5"/>
+            <path d="M13.8 13.8l2.8 2.8M31.4 31.4l2.8 2.8M34.2 13.8l-2.8 2.8M16.6 31.4l-2.8 2.8"/>
+          </svg>
+          <svg class="emblem-moon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M28 10a14 14 0 1 0 9.8 24 11.5 11.5 0 0 1-9.8-24z"/>
             <path d="M35 12l1 2.8 2.8 1-2.8 1-1 2.8-1-2.8-2.8-1 2.8-1 1-2.8z"/>
           </svg>
